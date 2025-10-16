@@ -24,7 +24,8 @@ void main() async {
 
 Future<void> _initializeApp() async {
   // Initialize Google Fonts
-  GoogleFonts.config.allowRuntimeFetching = true;
+  // Avoid runtime network font fetching to prevent crashes when offline
+  GoogleFonts.config.allowRuntimeFetching = false;
   
   // Initialize Firebase
   await FirebaseService.initialize();
@@ -34,16 +35,19 @@ Future<void> _initializeApp() async {
   await _initializeAppConfig();
   
   // Schedule daily notifications if enabled
-  if (await AppConfigService.notificationsEnabled) {
-    await FirebaseService.scheduleDailyNotification();
-  }
+  // Temporarily disabled periodic notifications to avoid Android 14+
+  // exact alarm restrictions causing init failures. We'll re-enable
+  // behind a user-controlled toggle in-app.
+  // if (await AppConfigService.notificationsEnabled) {
+  //   await FirebaseService.scheduleDailyNotification();
+  // }
 }
 
 Future<void> _initializeAppConfig() async {
   // Set default preferences on first launch
   if (await AppConfigService.isFirstLaunch) {
     await AppConfigService.setDarkMode(true);
-    await AppConfigService.setNotificationsEnabled(true);
+    await AppConfigService.setNotificationsEnabled(false);
     await AppConfigService.setFirstLaunch(false);
   }
 }
@@ -81,7 +85,7 @@ class DagverseApp extends StatelessWidget {
                 builder: (context, child) {
                   return MediaQuery(
                     data: MediaQuery.of(context).copyWith(
-                      textScaleFactor: 1.0,
+                      textScaler: TextScaler.linear(1.0),
                     ),
                     child: child!,
                   );

@@ -57,7 +57,7 @@ class _AboutScreenState extends State<AboutScreen> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primaryDark,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: AnimatedBuilder(
         animation: _animationController,
         builder: (context, child) {
@@ -343,10 +343,10 @@ class _AboutScreenState extends State<AboutScreen> with SingleTickerProviderStat
   Widget _buildTeamSection() {
     final teamMembers = [
       {
-        'name': 'Dr. Sarah Chen',
-        'role': 'Chief AI Scientist',
+        'name': 'Dagim Bekele',
+        'role': 'Developer',
         'image': '',
-        'expertise': 'Machine Learning, Neural Networks',
+        'expertise': 'Flutter, AI',
       },
       {
         'name': 'Marcus Rodriguez',
@@ -407,11 +407,11 @@ class _AboutScreenState extends State<AboutScreen> with SingleTickerProviderStat
                         Container(
                           width: 70,
                           height: 70,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             gradient: Gradients.primaryGradient,
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(
+                          child: const Icon(
                             Iconsax.profile_circle,
                             color: Colors.white,
                             size: 36,
@@ -548,7 +548,7 @@ class _AboutScreenState extends State<AboutScreen> with SingleTickerProviderStat
           ),
           const SizedBox(height: 8),
           Text(
-            'Ready to transform your business with AI?',
+            'Developer: Dagim Bekele • Ethiopia',
             style: GoogleFonts.inter(
               color: AppColors.textSecondary,
               fontSize: 14,
@@ -561,30 +561,23 @@ class _AboutScreenState extends State<AboutScreen> with SingleTickerProviderStat
               children: [
                 _buildContactItem(
                   Iconsax.location,
-                  'San Francisco, CA',
-                  'Our Headquarters',
+                  'Ethiopia',
+                  'Location',
                   () {},
                 ),
                 const SizedBox(height: 16),
                 _buildContactItem(
                   Iconsax.sms,
-                  'hello@dagverse.com',
-                  'Send us an email',
-                  () => _launchEmail('hello@dagverse.com'),
+                  'bekeledagim3@gmail.com',
+                  'Email',
+                  () => _launchEmail('bekeledagim3@gmail.com'),
                 ),
                 const SizedBox(height: 16),
                 _buildContactItem(
                   Iconsax.call,
-                  '+1 (555) 123-4567',
-                  'Call us anytime',
-                  () => _launchPhone('+15551234567'),
-                ),
-                const SizedBox(height: 16),
-                _buildContactItem(
-                  Iconsax.global,
-                  'www.dagverse.com',
-                  'Visit our website',
-                  () => _launchUrl('https://dagverse.com'),
+                  '0916466693',
+                  'Phone',
+                  () => _launchPhone('0916466693'),
                 ),
               ],
             ),
@@ -645,7 +638,7 @@ class _AboutScreenState extends State<AboutScreen> with SingleTickerProviderStat
                 ],
               ),
             ),
-            Icon(Iconsax.arrow_right_3, color: AppColors.primaryBlue, size: 20),
+            const Icon(Iconsax.arrow_right_3, color: AppColors.primaryBlue, size: 20),
           ],
         ),
       ),
@@ -711,7 +704,7 @@ class _AboutScreenState extends State<AboutScreen> with SingleTickerProviderStat
             onPressed: () {
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
+                const SnackBar(
                   content: Text('Consultation request sent successfully!'),
                   backgroundColor: AppColors.accentGreen,
                 ),

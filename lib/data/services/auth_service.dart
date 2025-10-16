@@ -95,30 +95,30 @@ class AuthService {
   // Google Sign In
   Future<UserModel?> signInWithGoogle() async {
     try {
-      // Ensure the plugin is initialized; clientId/serverClientId can be provided via platform configs if needed.
+      // On web we bail out early (web not configured in this project)
+      if (kIsWeb && !FirebaseService.initialized) {
+        throw Exception('Google sign-in is unavailable on this web build (Firebase not configured).');
+      }
+
+      // New plugin API: authenticate() flow where supported
       await _googleSignIn.initialize();
 
-  GoogleSignInAccount? googleUser;
+      GoogleSignInAccount? googleUser;
       if (_googleSignIn.supportsAuthenticate()) {
-        // Platforms supporting the new authenticate() API
         googleUser = await _googleSignIn.authenticate();
       } else {
-        // Fallback to lightweight attempt or existing session
+        // Fallback lightweight session-based auth
         googleUser = await _googleSignIn.attemptLightweightAuthentication();
-        // If still null, try the legacy sign-in if available on this platform
         googleUser ??= await _googleSignIn.authenticate();
-  }
+      }
+      // Obtain token information (API provides idToken)
+      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
 
-      final GoogleSignInAuthentication googleAuth =
-          await googleUser.authentication;
-
+      // Create a credential for Firebase Auth (idToken is sufficient)
       final AuthCredential credential = GoogleAuthProvider.credential(
         idToken: googleAuth.idToken,
       );
 
-      if (kIsWeb && !FirebaseService.initialized) {
-        throw Exception('Google sign-in is unavailable on this web build (Firebase not configured).');
-      }
       final UserCredential result = 
           await _authInstance.signInWithCredential(credential);
 

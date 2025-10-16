@@ -57,7 +57,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ? CircleAvatar(
                             backgroundImage: NetworkImage(user!.photoURL!),
                           )
-                        : Icon(
+                        : const Icon(
                             Iconsax.profile_circle,
                             color: Colors.white,
                             size: 40,
@@ -97,7 +97,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Iconsax.verify, size: 16, color: AppColors.accentGreen),
+                          const Icon(Iconsax.verify, size: 16, color: AppColors.accentGreen),
                           const SizedBox(width: 6),
                           Text(
                             'Verified',
@@ -115,7 +115,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       onPressed: _verifyEmail,
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.accentYellow,
-                        side: BorderSide(color: AppColors.accentYellow),
+                        side: const BorderSide(color: AppColors.accentYellow),
                       ),
                       child: Text('Verify Email', style: GoogleFonts.inter()),
                     ),
@@ -321,7 +321,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _verifyEmail() {
     // Implement email verification
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+      const SnackBar(
         content: Text('Verification email sent!'),
         backgroundColor: AppColors.accentGreen,
       ),

@@ -65,7 +65,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primaryDark,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text('Notifications', style: GoogleFonts.poppins()),
         backgroundColor: Colors.transparent,
@@ -140,7 +140,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ),
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
-        child: Icon(Iconsax.trash, color: AppColors.accentRed),
+        child: const Icon(Iconsax.trash, color: AppColors.accentRed),
       ),
       onDismissed: (_) => _deleteNotification(notification.id),
       child: GlassCard(
@@ -189,7 +189,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         Container(
                           width: 8,
                           height: 8,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: AppColors.primaryBlue,
                             shape: BoxShape.circle,
                           ),
@@ -222,7 +222,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
             // Action Button
             IconButton(
-              icon: Icon(Iconsax.arrow_right_3, size: 16),
+              icon: const Icon(Iconsax.arrow_right_3, size: 16),
               onPressed: () => _handleNotificationAction(notification),
             ),
           ],

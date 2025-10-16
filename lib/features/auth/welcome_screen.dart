@@ -2,11 +2,15 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'sign_in_screen.dart';
 import 'sign_up_screen.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/gradient_button.dart';
 import '../../theme/colors.dart';
+import '../../providers/auth_provider.dart';
+import '../../theme/theme_cubit.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -14,11 +18,11 @@ class WelcomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primaryDark,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
           // Background with gradient and particles
-          _buildBackground(),
+          _buildBackground(context),
           
           // Content
           SafeArea(
@@ -27,17 +31,38 @@ class WelcomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Spacer(flex: 2),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      const Spacer(),
+                      BlocBuilder<ThemeCubit, ThemeState>(
+                        builder: (context, state) {
+                          return IconButton(
+                            tooltip: 'Toggle Theme',
+                            onPressed: () => context.read<ThemeCubit>().toggleTheme(),
+                            icon: Icon(
+                              state.themeMode == ThemeMode.dark ? Iconsax.sun_1 : Iconsax.moon,
+                              color: AppColors.textPrimary,
+                            ),
+                            style: IconButton.styleFrom(
+                              backgroundColor: AppColors.surfaceCard.withOpacity(0.6),
+                              padding: const EdgeInsets.all(12),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                   
                   // Logo and Title
                   _buildHeader(),
                   
-                  const Spacer(),
+                  const SizedBox(height: 16),
                   
                   // Feature Highlights
                   _buildFeatureHighlights(),
                   
-                  const Spacer(flex: 2),
+                  const SizedBox(height: 24),
                   
                   // Action Buttons
                   _buildActionButtons(context),
@@ -52,14 +77,14 @@ class WelcomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildBackground() {
+  Widget _buildBackground(BuildContext context) {
     return Positioned.fill(
       child: Container(
         decoration: BoxDecoration(
           gradient: RadialGradient(
             colors: [
-              AppColors.primaryBlue.withOpacity(0.1),
-              AppColors.primaryDark,
+              AppColors.primaryBlue.withOpacity(0.12),
+              Theme.of(context).scaffoldBackgroundColor,
             ],
             center: Alignment.topRight,
             radius: 1.5,
@@ -83,7 +108,7 @@ class WelcomeScreen extends StatelessWidget {
               Container(
                 width: 80,
                 height: 80,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   gradient: Gradients.neonGradient,
                   shape: BoxShape.circle,
                 ),
@@ -197,7 +222,7 @@ class WelcomeScreen extends StatelessWidget {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => SignUpScreen()),
+              MaterialPageRoute(builder: (context) => const SignUpScreen()),
             );
           },
           width: double.infinity,
@@ -207,7 +232,7 @@ class WelcomeScreen extends StatelessWidget {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => SignInScreen()),
+              MaterialPageRoute(builder: (context) => const SignInScreen()),
             );
           },
           style: ElevatedButton.styleFrom(
@@ -249,8 +274,26 @@ class WelcomeScreen extends StatelessWidget {
 
   Widget _buildGoogleSignInButton(BuildContext context) {
     return OutlinedButton(
-      onPressed: () {
-        // Handle Google sign in
+      onPressed: () async {
+        // Trigger Google Sign-In via provider and navigate on success
+        final scaffold = ScaffoldMessenger.of(context);
+        try {
+          // Defer provider lookup until pressed to avoid unnecessary rebuilds
+          final provider = Provider.of<AuthProvider>(context, listen: false);
+          final ok = await provider.signInWithGoogle();
+          if (ok && context.mounted) {
+            Navigator.pushReplacementNamed(context, '/home');
+          } else {
+            final message = provider.error ?? 'Google sign-in failed. Please try again.';
+            scaffold.showSnackBar(
+              SnackBar(content: Text(message)),
+            );
+          }
+        } catch (e) {
+          scaffold.showSnackBar(
+            SnackBar(content: Text(e.toString())),
+          );
+        }
       },
       style: OutlinedButton.styleFrom(
         backgroundColor: AppColors.surfaceCard.withOpacity(0.6),
@@ -266,7 +309,7 @@ class WelcomeScreen extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Iconsax.gallery, size: 20, color: Colors.white),
+            const Icon(Iconsax.gallery, size: 20, color: Colors.white),
             const SizedBox(width: 12),
             Text(
               'Continue with Google',

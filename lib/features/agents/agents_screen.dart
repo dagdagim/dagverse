@@ -6,6 +6,7 @@ import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/gradient_button.dart';
 import '../../data/models/agent_model.dart';
 import '../../theme/colors.dart';
+import 'codegenius_screen.dart';
 
 class AgentsScreen extends StatefulWidget {
   const AgentsScreen({super.key});
@@ -231,7 +232,7 @@ class _AgentsScreenState extends State<AgentsScreen> with SingleTickerProviderSt
         Container(
           width: 50,
           height: 50,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             gradient: Gradients.primaryGradient,
             shape: BoxShape.circle,
           ),
@@ -479,7 +480,13 @@ class _AgentsScreenState extends State<AgentsScreen> with SingleTickerProviderSt
   }
 
   void _launchAgentDemo(AgentModel agent) {
-    // Implement agent demo launch
+    if (agent.name.toLowerCase() == 'codegenius') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const CodeGeniusScreen()),
+      );
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Launching ${agent.name} demo...'),

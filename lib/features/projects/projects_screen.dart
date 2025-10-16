@@ -66,7 +66,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> with SingleTickerProvid
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primaryDark,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: AnimatedBuilder(
         animation: _animationController,
         builder: (context, child) {
@@ -247,8 +247,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> with SingleTickerProvid
               padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
+                  // Top row: icon + progress
                   Row(
                     children: [
                       Container(
@@ -281,33 +282,42 @@ class _ProjectsScreenState extends State<ProjectsScreen> with SingleTickerProvid
                       ),
                     ],
                   ),
-                  
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        project.title,
-                        style: GoogleFonts.poppins(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
+
+                  const SizedBox(height: 8),
+
+                  // Middle: title + description (flexible)
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          project.title,
+                          style: GoogleFonts.poppins(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        project.description,
-                        style: GoogleFonts.inter(
-                          color: Colors.white.withOpacity(0.8),
-                          fontSize: 12,
+                        const SizedBox(height: 4),
+                        Text(
+                          project.description,
+                          style: GoogleFonts.inter(
+                            color: Colors.white.withOpacity(0.8),
+                            fontSize: 12,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                  
+
+                  const SizedBox(height: 8),
+
+                  // Bottom: tags + arrow
                   Row(
                     children: [
                       Expanded(
@@ -338,7 +348,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> with SingleTickerProvid
                           color: Colors.white.withOpacity(0.2),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(
+                        child: const Icon(
                           Iconsax.arrow_right_3,
                           color: Colors.white,
                           size: 20,
@@ -418,7 +428,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> with SingleTickerProvid
     // the tile height instead of relying on a fixed childAspectRatio.
     final width = MediaQuery.of(context).size.width;
     final isNarrow = width < 500;
-  final double mainExtent = isNarrow ? 350 : 300;
+    // Give a little more height on very narrow devices to avoid bottom overflows
+    final double mainExtent = isNarrow ? 370 : 300;
 
     return SliverGrid(
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -498,7 +509,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> with SingleTickerProvid
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
-              maxLines: 2,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             

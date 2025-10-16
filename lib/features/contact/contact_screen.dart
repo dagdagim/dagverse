@@ -91,7 +91,7 @@ class _ContactScreenState extends State<ContactScreen> with SingleTickerProvider
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primaryDark,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: AnimatedBuilder(
         animation: _animationController,
         builder: (context, child) {
@@ -99,7 +99,7 @@ class _ContactScreenState extends State<ContactScreen> with SingleTickerProvider
             physics: const BouncingScrollPhysics(),
             slivers: [
               SliverAppBar(
-                expandedHeight: 180,
+                expandedHeight: 210,
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 flexibleSpace: FlexibleSpaceBar(
@@ -155,6 +155,35 @@ class _ContactScreenState extends State<ContactScreen> with SingleTickerProvider
           mainAxisAlignment: MainAxisAlignment.end,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Center(
+              child: Container(
+                width: 90,
+                height: 90,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.15),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: ClipOval(
+                  child: Image.asset(
+                    'assets/images/AY1A7897.JPG',
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        color: AppColors.surfaceCard,
+                        child: const Icon(Iconsax.user, color: Colors.white70, size: 40),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
             Text(
               'Contact Dagim Bekele',
               style: GoogleFonts.poppins(
@@ -352,7 +381,7 @@ class _ContactScreenState extends State<ContactScreen> with SingleTickerProvider
     required Function(String?) onChanged,
   }) {
     return DropdownButtonFormField<String>(
-      value: value,
+      initialValue: value,
       onChanged: onChanged,
       decoration: InputDecoration(
         labelText: label,
@@ -532,7 +561,7 @@ class _ContactScreenState extends State<ContactScreen> with SingleTickerProvider
           Container(
             width: 8,
             height: 8,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: AppColors.primaryBlue,
               shape: BoxShape.circle,
             ),
@@ -562,17 +591,20 @@ class _ContactScreenState extends State<ContactScreen> with SingleTickerProvider
 
   void _submitForm() async {
     if (_formKey.currentState!.validate()) {
+      if (!mounted) return;
       setState(() => _isSubmitting = true);
       
       // Simulate API call
       await Future.delayed(const Duration(seconds: 2));
       
+      if (!mounted) return;
       setState(() => _isSubmitting = false);
       
       // Show success dialog
+      final navigator = Navigator.of(context);
       showDialog(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (dialogContext) => AlertDialog(
           backgroundColor: AppColors.surfaceCard,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
@@ -593,7 +625,8 @@ class _ContactScreenState extends State<ContactScreen> with SingleTickerProvider
             GradientButton(
               text: 'Great!',
               onPressed: () {
-                Navigator.pop(context);
+                navigator.pop();
+                if (!mounted) return;
                 _formKey.currentState!.reset();
                 setState(() {
                   _selectedService = 'AI Development';
@@ -636,8 +669,9 @@ class _ContactScreenState extends State<ContactScreen> with SingleTickerProvider
 
   void _scheduleMeeting() {
     // Implement meeting scheduling
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger?.showSnackBar(
+      const SnackBar(
         content: Text('Redirecting to meeting scheduler...'),
         backgroundColor: AppColors.primaryBlue,
       ),
@@ -647,7 +681,7 @@ class _ContactScreenState extends State<ContactScreen> with SingleTickerProvider
   void _showLocation() {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surfaceCard,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
@@ -694,13 +728,13 @@ class _ContactScreenState extends State<ContactScreen> with SingleTickerProvider
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text('Close', style: GoogleFonts.inter(color: AppColors.textSecondary)),
           ),
           GradientButton(
             text: 'Get Directions',
             onPressed: () {
-              Navigator.pop(context);
+              Navigator.of(dialogContext).pop();
               _launchUrl('https://maps.google.com/?q=San+Francisco,+CA');
             },
             width: 120,

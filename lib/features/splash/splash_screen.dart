@@ -1,6 +1,8 @@
 // lib/features/splash/splash_screen.dart
 import 'package:flutter/material.dart';
 import 'package:animated_text_kit/animated_text_kit.dart';
+import 'package:provider/provider.dart';
+import '../../providers/auth_provider.dart';
 // Removed unused imports
 import '../../theme/colors.dart';
 
@@ -59,8 +61,11 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   void _navigateToHome() {
-    Future.delayed(const Duration(seconds: 4), () {
-      Navigator.pushReplacementNamed(context, '/home');
+    // Decide next screen based on auth state
+    Future.delayed(const Duration(seconds: 3), () {
+      if (!mounted) return;
+      final isLoggedIn = context.read<AuthProvider>().isLoggedIn;
+      Navigator.pushReplacementNamed(context, isLoggedIn ? '/home' : '/welcome');
     });
   }
 
@@ -73,7 +78,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primaryDark,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
           // Animated Background
@@ -86,7 +91,7 @@ class _SplashScreenState extends State<SplashScreen>
                     gradient: RadialGradient(
                       colors: [
                         _colorAnimation.value!,
-                        AppColors.primaryDark,
+                        Theme.of(context).scaffoldBackgroundColor,
                       ],
                       center: Alignment.center,
                       radius: 1.5,
@@ -191,7 +196,7 @@ class _SplashScreenState extends State<SplashScreen>
                         width: 200,
                         child: LinearProgressIndicator(
                           backgroundColor: AppColors.surfaceCard,
-                          valueColor: AlwaysStoppedAnimation<Color>(
+                          valueColor: const AlwaysStoppedAnimation<Color>(
                             AppColors.primaryBlue,
                           ),
                           minHeight: 3,
@@ -221,7 +226,7 @@ class _SplashScreenState extends State<SplashScreen>
               opacity: _opacityAnimation,
               child: Column(
                 children: [
-                  Text(
+                  const Text(
                     'Dagverse AI Innovation Hub',
                     style: TextStyle(
                       color: AppColors.textSecondary,

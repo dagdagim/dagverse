@@ -142,8 +142,7 @@ class AppTheme {
         primary: AppColors.primaryBlue,
         secondary: AppColors.accentPurple,
         surface: AppColors.surfaceCard,
-        background: AppColors.primaryDark,
-      ).copyWith(background: AppColors.primaryDark),
+      ).copyWith(surface: AppColors.primaryDark),
     );
   }
 
@@ -266,7 +265,6 @@ class AppTheme {
         primary: AppColors.primaryBlue,
         secondary: AppColors.accentPurple,
         surface: Colors.white,
-        background: AppColors.primaryLight,
       ),
     );
   }

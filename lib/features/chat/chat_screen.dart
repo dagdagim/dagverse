@@ -247,7 +247,7 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               gradient: Gradients.neonGradient,
               shape: BoxShape.circle,
             ),
@@ -314,7 +314,7 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
               Container(
                 width: 32,
                 height: 32,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   gradient: Gradients.primaryGradient,
                   shape: BoxShape.circle,
                 ),
@@ -368,7 +368,7 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
               Container(
                 width: 32,
                 height: 32,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   gradient: Gradients.neonGradient,
                   shape: BoxShape.circle,
                 ),
@@ -388,7 +388,7 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
           Container(
             width: 32,
             height: 32,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               gradient: Gradients.primaryGradient,
               shape: BoxShape.circle,
             ),
@@ -455,7 +455,7 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
             width: 50,
             height: 50,
             child: _isLoading
-                ? SizedBox(
+                ? const SizedBox(
                     width: 20,
                     height: 20,
                     child: CircularProgressIndicator(

@@ -37,7 +37,7 @@ class _ModelTrainingScreenState extends State<ModelTrainingScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primaryDark,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text('AI Model Training', style: GoogleFonts.poppins()),
         backgroundColor: Colors.transparent,
@@ -206,7 +206,7 @@ class _ModelTrainingScreenState extends State<ModelTrainingScreen>
                     text: _isTraining ? 'Pause Training' : 'Resume Training',
                     onPressed: _toggleTraining,
                     gradient: _isTraining 
-                        ? LinearGradient(colors: [AppColors.accentYellow, Colors.orange])
+                        ? const LinearGradient(colors: [AppColors.accentYellow, Colors.orange])
                         : Gradients.primaryGradient,
                   ),
                 ),
@@ -270,7 +270,7 @@ class _ModelTrainingScreenState extends State<ModelTrainingScreen>
           Container(
             width: 8,
             height: 8,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: AppColors.primaryBlue,
               shape: BoxShape.circle,
             ),

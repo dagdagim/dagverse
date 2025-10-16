@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/gradient_button.dart';
 import '../../providers/auth_provider.dart';
 import '../../theme/colors.dart';
+import '../../theme/theme_cubit.dart';
 import 'sign_in_screen.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -41,7 +43,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final authProvider = Provider.of<AuthProvider>(context);
 
     return Scaffold(
-      backgroundColor: AppColors.primaryDark,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -124,6 +126,23 @@ class _SignUpScreenState extends State<SignUpScreen> {
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
           ),
+        ),
+        const Spacer(),
+        BlocBuilder<ThemeCubit, ThemeState>(
+          builder: (context, state) {
+            return IconButton(
+              tooltip: 'Toggle Theme',
+              onPressed: () => context.read<ThemeCubit>().toggleTheme(),
+              icon: Icon(
+                state.themeMode == ThemeMode.dark ? Iconsax.sun_1 : Iconsax.moon,
+                color: AppColors.textPrimary,
+              ),
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.surfaceCard.withOpacity(0.6),
+                padding: const EdgeInsets.all(12),
+              ),
+            );
+          },
         ),
       ],
     );
@@ -432,7 +451,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           onTap: () {
             Navigator.pushReplacement(
               context,
-              MaterialPageRoute(builder: (context) => SignInScreen()),
+              MaterialPageRoute(builder: (context) => const SignInScreen()),
             );
           },
           child: Text(
@@ -449,7 +468,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   void _submitForm() async {
     if (!_agreeToTerms) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      final messenger = ScaffoldMessenger.maybeOf(context);
+      messenger?.showSnackBar(
         SnackBar(
           content: Text(
             'Please agree to the Terms of Service and Privacy Policy',
@@ -462,28 +482,30 @@ class _SignUpScreenState extends State<SignUpScreen> {
     }
 
     if (_formKey.currentState!.validate()) {
-      final authProvider = Provider.of<AuthProvider>(context, listen: false);
-      
+      final authProvider = context.read<AuthProvider>();
+      final navigator = Navigator.of(context);
+
       final success = await authProvider.signUpWithEmail(
         email: _emailController.text.trim(),
         password: _passwordController.text,
         displayName: _displayNameController.text.trim(),
       );
-
-      if (success && context.mounted) {
+      if (!mounted) return;
+      if (success) {
         // Navigate to email verification screen or home
-        Navigator.pushReplacementNamed(context, '/home');
+        navigator.pushReplacementNamed('/home');
       }
     }
   }
 
   void _signUpWithGoogle() async {
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    
+    final authProvider = context.read<AuthProvider>();
+    final navigator = Navigator.of(context);
+
     final success = await authProvider.signInWithGoogle();
-    
-    if (success && context.mounted) {
-      Navigator.pushReplacementNamed(context, '/home');
+    if (!mounted) return;
+    if (success) {
+      navigator.pushReplacementNamed('/home');
     }
   }
 }

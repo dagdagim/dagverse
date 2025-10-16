@@ -51,6 +51,17 @@
 				"$dart"
 			],
 			"group": "build"
+		},
+		{
+			"label": "Flutter run (chrome, verbose)",
+			"type": "shell",
+			"command": "flutter",
+			"args": [
+				"run",
+				"-d",
+				"chrome",
+				"-v"
+			]
 		}
 	]
 }

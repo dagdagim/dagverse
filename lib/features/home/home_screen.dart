@@ -36,7 +36,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primaryDark,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: AnimatedSwitcher(
         duration: const Duration(milliseconds: 300),
         child: _screens[_currentIndex],
@@ -606,7 +606,7 @@ class _HomeDashboardState extends State<HomeDashboard> with SingleTickerProvider
               ),
             ),
             const SizedBox(width: 12),
-            Icon(Iconsax.arrow_right_3, color: AppColors.primaryBlue, size: 20),
+            const Icon(Iconsax.arrow_right_3, color: AppColors.primaryBlue, size: 20),
           ],
         ),
       ),
@@ -624,7 +624,7 @@ class _HomeDashboardState extends State<HomeDashboard> with SingleTickerProvider
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   gradient: Gradients.neonGradient,
                   shape: BoxShape.circle,
                 ),
@@ -920,7 +920,7 @@ class _HomeDashboardState extends State<HomeDashboard> with SingleTickerProvider
               trailing: Switch(
                 value: true,
                 onChanged: (value) {},
-                activeColor: AppColors.primaryBlue,
+                activeThumbColor: AppColors.primaryBlue,
               ),
             ),
             ListTile(

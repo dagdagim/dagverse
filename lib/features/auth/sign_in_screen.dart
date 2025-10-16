@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/gradient_button.dart';
 import '../../providers/auth_provider.dart';
 import '../../theme/colors.dart';
+import '../../theme/theme_cubit.dart';
 import 'sign_up_screen.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -31,12 +33,39 @@ class _SignInScreenState extends State<SignInScreen> {
     super.dispose();
   }
 
+  Widget _buildEmailField() {
+    return TextFormField(
+      controller: _emailController,
+      keyboardType: TextInputType.emailAddress,
+      style: GoogleFonts.inter(color: AppColors.textPrimary),
+      decoration: InputDecoration(
+        labelText: 'Email Address',
+        labelStyle: GoogleFonts.inter(color: AppColors.textSecondary),
+        prefixIcon: const Icon(Iconsax.sms, color: AppColors.primaryBlue),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.primaryBlue.withOpacity(0.3)),
+        ),
+      ),
+      validator: (value) {
+        if (value == null || value.isEmpty) {
+          return 'Please enter your email address';
+        }
+        final emailRegex = RegExp(r'^[\w\.-]+@([\w-]+\.)+[A-Za-z]{2,}$');
+        if (!emailRegex.hasMatch(value)) {
+          return 'Please enter a valid email address';
+        }
+        return null;
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
 
     return Scaffold(
-      backgroundColor: AppColors.primaryDark,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -45,9 +74,7 @@ class _SignInScreenState extends State<SignInScreen> {
             children: [
               // Back Button and Title
               _buildHeader(),
-              
               const SizedBox(height: 30),
-              
               // Sign In Form
               GlassCard(
                 padding: const EdgeInsets.all(24),
@@ -59,33 +86,22 @@ class _SignInScreenState extends State<SignInScreen> {
                       const SizedBox(height: 16),
                       _buildPasswordField(),
                       const SizedBox(height: 16),
-                      
                       // Remember Me & Forgot Password
                       _buildRememberForgotRow(),
-                      
                       const SizedBox(height: 24),
-                      
                       // Error Message
                       if (authProvider.error != null)
                         _buildErrorWidget(authProvider.error!),
-                      
                       const SizedBox(height: 16),
-                      
                       // Sign In Button
                       _buildSignInButton(authProvider),
-                      
                       const SizedBox(height: 20),
-                      
                       // Divider
                       _buildDivider(),
-                      
                       const SizedBox(height: 20),
-                      
                       // Google Sign In
                       _buildGoogleSignInButton(authProvider),
-                      
                       const SizedBox(height: 20),
-                      
                       // Sign Up Link
                       _buildSignUpLink(),
                     ],
@@ -119,33 +135,24 @@ class _SignInScreenState extends State<SignInScreen> {
             color: AppColors.textPrimary,
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _buildEmailField() {
-    return TextFormField(
-      controller: _emailController,
-      keyboardType: TextInputType.emailAddress,
-      style: GoogleFonts.inter(color: AppColors.textPrimary),
-      decoration: InputDecoration(
-        labelText: 'Email Address',
-        labelStyle: GoogleFonts.inter(color: AppColors.textSecondary),
-        prefixIcon: const Icon(Iconsax.sms, color: AppColors.primaryBlue),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.primaryBlue.withOpacity(0.3)),
+        const Spacer(),
+        BlocBuilder<ThemeCubit, ThemeState>(
+          builder: (context, state) {
+            return IconButton(
+              tooltip: 'Toggle Theme',
+              onPressed: () => context.read<ThemeCubit>().toggleTheme(),
+              icon: Icon(
+                state.themeMode == ThemeMode.dark ? Iconsax.sun_1 : Iconsax.moon,
+                color: AppColors.textPrimary,
+              ),
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.surfaceCard.withOpacity(0.6),
+                padding: const EdgeInsets.all(12),
+              ),
+            );
+          },
         ),
-      ),
-      validator: (value) {
-        if (value == null || value.isEmpty) {
-          return 'Please enter your email address';
-        }
-        if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-          return 'Please enter a valid email address';
-        }
-        return null;
-      },
+      ],
     );
   }
 
@@ -338,7 +345,7 @@ class _SignInScreenState extends State<SignInScreen> {
           onTap: () {
             Navigator.pushReplacement(
               context,
-              MaterialPageRoute(builder: (context) => SignUpScreen()),
+              MaterialPageRoute(builder: (context) => const SignUpScreen()),
             );
           },
           child: Text(
@@ -355,92 +362,128 @@ class _SignInScreenState extends State<SignInScreen> {
 
   void _submitForm() async {
     if (_formKey.currentState!.validate()) {
-      final authProvider = Provider.of<AuthProvider>(context, listen: false);
-      
+      final authProvider = context.read<AuthProvider>();
+      final navigator = Navigator.of(context);
+
       final success = await authProvider.signInWithEmail(
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
-
-      if (success && context.mounted) {
-        Navigator.pushReplacementNamed(context, '/home');
+      if (!mounted) return;
+      if (success) {
+        navigator.pushReplacementNamed('/home');
       }
     }
   }
 
   void _signInWithGoogle() async {
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    
+    final authProvider = context.read<AuthProvider>();
+    final navigator = Navigator.of(context);
+
     final success = await authProvider.signInWithGoogle();
-    
-    if (success && context.mounted) {
-      Navigator.pushReplacementNamed(context, '/home');
+    if (!mounted) return;
+    if (success) {
+      navigator.pushReplacementNamed('/home');
     }
   }
 
   void _showForgotPasswordDialog() {
+    final parentContext = context;
+    final emailController = TextEditingController(text: _emailController.text.trim());
+    bool isSubmitting = false;
     showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surfaceCard,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        title: Text(
-          'Reset Password',
-          style: GoogleFonts.poppins(
-            color: AppColors.textPrimary,
-          ),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Enter your email address and we\'ll send you a link to reset your password.',
-              style: GoogleFonts.inter(
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: TextEditingController(),
-              decoration: InputDecoration(
-                labelText: 'Email Address',
-                labelStyle: GoogleFonts.inter(color: AppColors.textSecondary),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              'Cancel',
-              style: GoogleFonts.inter(color: AppColors.textSecondary),
-            ),
-          ),
-          GradientButton(
-            text: 'Send Link',
-            onPressed: () {
-              // Implement password reset
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'Password reset link sent to your email',
-                    style: GoogleFonts.inter(),
+      context: parentContext,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (innerContext, setStateDialog) {
+            final messenger = ScaffoldMessenger.maybeOf(parentContext) ?? ScaffoldMessenger.of(innerContext);
+            final navigator = Navigator.of(innerContext);
+            final provider = parentContext.read<AuthProvider>();
+            Future<void> submit() async {
+              final value = emailController.text.trim();
+              final emailRegex = RegExp(r'^[\w\.-]+@([\w-]+\.)+[A-Za-z]{2,}$');
+              if (value.isEmpty || !emailRegex.hasMatch(value)) {
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text('Please enter a valid email address', style: GoogleFonts.inter()),
+                    backgroundColor: AppColors.accentRed,
                   ),
-                  backgroundColor: AppColors.accentGreen,
+                );
+                return;
+              }
+              setStateDialog(() => isSubmitting = true);
+              await provider.resetPassword(value);
+              setStateDialog(() => isSubmitting = false);
+              if (provider.error == null && dialogContext.mounted) {
+                navigator.pop();
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text('Password reset link sent to $value', style: GoogleFonts.inter()),
+                    backgroundColor: AppColors.accentGreen,
+                  ),
+                );
+              } else {
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text(provider.error ?? 'Failed to send reset email', style: GoogleFonts.inter()),
+                    backgroundColor: AppColors.accentRed,
+                  ),
+                );
+              }
+            }
+
+            return AlertDialog(
+              backgroundColor: AppColors.surfaceCard,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              title: Text(
+                'Reset Password',
+                style: GoogleFonts.poppins(
+                  color: AppColors.textPrimary,
                 ),
-              );
-            },
-            width: 100,
-          ),
-        ],
-      ),
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Enter your email address and we\'ll send you a link to reset your password.',
+                    style: GoogleFonts.inter(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: InputDecoration(
+                      labelText: 'Email Address',
+                      labelStyle: GoogleFonts.inter(color: AppColors.textSecondary),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(innerContext).pop(),
+                  child: Text(
+                    'Cancel',
+                    style: GoogleFonts.inter(color: AppColors.textSecondary),
+                  ),
+                ),
+                GradientButton(
+                  text: isSubmitting ? 'Sending...' : 'Send Link',
+                  onPressed: isSubmitting ? null : submit,
+                  width: 120,
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 }

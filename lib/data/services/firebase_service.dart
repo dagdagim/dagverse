@@ -170,28 +170,36 @@ class FirebaseService {
   }
 
   static Future<void> scheduleDailyNotification() async {
-    // Schedule a daily notification at 10 AM (not supported on web)
+    // Schedule a daily notification (skip on web)
     if (kIsWeb) return;
-  final AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-      'daily_updates',
-      'Daily AI Insights',
-      channelDescription: 'Daily AI news and insights from Dagverse',
-      importance: Importance.high,
-      priority: Priority.high,
-    );
+    try {
+      const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+        'daily_updates',
+        'Daily AI Insights',
+        channelDescription: 'Daily AI news and insights from Dagverse',
+        importance: Importance.high,
+        priority: Priority.high,
+      );
+      final NotificationDetails details = const NotificationDetails(
+        android: androidDetails,
+        iOS: DarwinNotificationDetails(),
+      );
 
-    final NotificationDetails details = NotificationDetails(
-      android: androidDetails,
-      iOS: const DarwinNotificationDetails(),
-    );
-
-    await _notificationsPlugin.periodicallyShow(
-      0,
-      'AI Insights Daily',
-      'Check out the latest AI developments and tips from Dagverse!',
-      RepeatInterval.daily,
-      details,
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-    );
+      // Use inexact scheduling to avoid requiring the SCHEDULE_EXACT_ALARM
+      // permission on Android 14+ devices. This prevents PlatformException
+      // (exact_alarms_not_permitted) while still delivering periodic updates.
+      await _notificationsPlugin.periodicallyShow(
+        0,
+        'AI Insights Daily',
+        'Check out the latest AI developments and tips from Dagverse!',
+        RepeatInterval.daily,
+        details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    } catch (e) {
+      // On Android 14+, exact alarms require special permission (SCHEDULE_EXACT_ALARM).
+      // If not permitted, avoid crashing; just log and continue.
+      debugPrint('Skipping exact alarm scheduling: $e');
+    }
   }
 }

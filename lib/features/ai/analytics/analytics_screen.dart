@@ -20,7 +20,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primaryDark,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text('AI Analytics (Last $_selectedTimeRange)', style: GoogleFonts.poppins()),
         backgroundColor: Colors.transparent,
@@ -99,6 +99,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   SizedBox(
                     height: 200,
                     child: SfCartesianChart(
+                      enableAxisAnimation: false,
                       plotAreaBackgroundColor: Colors.transparent,
                       primaryXAxis: CategoryAxis(
                         labelStyle: GoogleFonts.inter(color: AppColors.textSecondary),
@@ -167,7 +168,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   SizedBox(
                     height: 150,
                     child: SfCircularChart(
-                      palette: [
+                      enableMultiSelection: false,
+                      palette: const [
                         AppColors.accentRed,
                         AppColors.accentYellow,
                         AppColors.primaryBlue,

@@ -43,8 +43,8 @@ class ShimmerListLoader extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       itemCount: itemCount,
       itemBuilder: (context, index) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 16),
+        return const Padding(
+          padding: EdgeInsets.only(bottom: 16),
           child: ShimmerLoader(
             width: double.infinity,
             height: 100,
